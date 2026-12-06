@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cebu Pacific Run as Juan 16K/title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --orange:#FF4D00; --orange-dim:#FF4D0022; --white:#F2EDE6; --off:#141414;
+    --muted:#6B5E52; --line:#2E2520; --easy:#3A7D44; --tempo:#C97D1A;
+    --hard:#C0392B; --rest:#2A2520; --blue:#4A7FC1; --purple:#7C4DFF;
+    --gold:#E8A020; --gold-dim:#E8A02022;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{background:var(--off);color:var(--white);font-family:'DM Sans',sans-serif;font-weight:300;padding:0 0 80px;}
+
+  /* HERO */
+  .hero{padding:48px 24px 36px;border-bottom:1px solid var(--line);position:relative;overflow:hidden;}
+  .hero::before{content:'JAN 31';font-family:'Bebas Neue',sans-serif;font-size:180px;color:#ffffff06;position:absolute;right:-10px;top:-20px;line-height:1;pointer-events:none;}
+  .hero-label{font-family:'DM Mono',monospace;font-size:11px;letter-spacing:3px;color:var(--gold);text-transform:uppercase;margin-bottom:12px;}
+  .hero h1{font-family:'Bebas Neue',sans-serif;font-size:clamp(38px,8vw,64px);line-height:.95;margin-bottom:16px;}
+  .hero h1 span{color:var(--gold);}
+  .hero-meta{display:flex;gap:12px;flex-wrap:wrap;margin-top:20px;}
+  .meta-pill{background:var(--line);border:1px solid #3A2E28;padding:6px 14px;border-radius:2px;font-family:'DM Mono',monospace;font-size:11px;letter-spacing:1px;}
+  .meta-pill strong{color:var(--gold);font-weight:500;}
+
+  /* PACE GUIDE */
+  .pace-guide{padding:28px 24px;border-bottom:1px solid var(--line);}
+  .section-title{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:4px;color:var(--gold);text-transform:uppercase;margin-bottom:16px;}
+  .pace-table{width:100%;border-collapse:collapse;margin-top:12px;}
+  .pace-table th{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;text-align:left;padding:8px 12px;border-bottom:1px solid var(--line);}
+  .pace-table td{font-family:'DM Mono',monospace;font-size:12px;color:var(--white);padding:10px 12px;border-bottom:1px solid #1E1A16;}
+  .pace-table tr:hover td{background:var(--line);}
+  .cdot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px;vertical-align:middle;}
+
+  /* LEGEND */
+  .legend{display:flex;flex-wrap:wrap;gap:12px;padding:16px 24px;border-bottom:1px solid var(--line);}
+  .legend-item{display:flex;align-items:center;gap:6px;font-family:'DM Mono',monospace;font-size:10px;color:var(--muted);letter-spacing:1px;}
+  .ldot{width:10px;height:10px;border-radius:1px;}
+
+  /* STRATEGY */
+  .strategy{padding:28px 24px;border-bottom:1px solid var(--line);}
+  .strat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;}
+  .strat-card{border:1px solid var(--line);padding:16px;position:relative;}
+  .strat-card .num{font-family:'Bebas Neue',sans-serif;font-size:48px;color:var(--gold-dim);line-height:1;position:absolute;right:12px;top:8px;}
+  .strat-card h3{font-family:'Bebas Neue',sans-serif;font-size:18px;color:var(--gold);margin-bottom:8px;letter-spacing:1px;}
+  .strat-card p{font-size:13px;color:#A89880;line-height:1.6;}
+
+  /* PHASE HEADER */
+  .phase-header{padding:20px 24px 12px;display:flex;align-items:baseline;gap:16px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--off);z-index:10;}
+  .phase-name{font-family:'Bebas Neue',sans-serif;font-size:24px;letter-spacing:2px;}
+  .phase-tag{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;}
+  .phase-weeks{margin-left:auto;font-family:'DM Mono',monospace;font-size:10px;color:var(--gold);letter-spacing:2px;}
+
+  /* WEEK CARD */
+  .week-card{border-bottom:1px solid var(--line);padding:20px 24px;transition:background .2s;}
+  .week-card:hover{background:#1E1814;}
+  .week-top{display:flex;align-items:center;gap:12px;margin-bottom:14px;}
+  .week-num{font-family:'Bebas Neue',sans-serif;font-size:36px;color:var(--gold);line-height:1;min-width:60px;}
+  .week-info{flex:1;}
+  .week-focus{font-family:'DM Mono',monospace;font-size:11px;letter-spacing:2px;color:var(--white);text-transform:uppercase;}
+  .week-dates{font-family:'DM Mono',monospace;font-size:10px;color:var(--muted);margin-top:2px;}
+  .week-km{text-align:right;}
+  .week-km .km-val{font-family:'Bebas Neue',sans-serif;font-size:28px;line-height:1;}
+  .week-km .km-lbl{font-family:'DM Mono',monospace;font-size:9px;color:var(--muted);letter-spacing:2px;text-transform:uppercase;}
+  .week-badge{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:2px;text-transform:uppercase;padding:3px 8px;border-radius:2px;border:1px solid;}
+  .badge-cutback{color:#7070d0;border-color:#3a3a80;background:#1a1a40;}
+  .badge-peak{color:var(--gold);border-color:var(--gold-dim);background:#2a1a00;}
+
+  /* DAYS GRID */
+  .days-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;}
+  @media(max-width:600px){.days-grid{grid-template-columns:repeat(4,1fr);}}
+  .day-block{padding:8px 6px;border-radius:2px;min-height:90px;display:flex;flex-direction:column;gap:3px;}
+  .day-block.easy  {background:#1C2E1E;border-top:2px solid var(--easy);}
+  .day-block.tempo {background:#2E2210;border-top:2px solid var(--tempo);}
+  .day-block.hard  {background:#2E1610;border-top:2px solid var(--hard);}
+  .day-block.long  {background:#1A1E30;border-top:2px solid var(--blue);}
+  .day-block.rest  {background:var(--rest);border-top:2px solid #3A2E28;}
+  .day-block.sc    {background:#221A2E;border-top:2px solid var(--purple);}
+  .day-block.race  {background:#2E1A10;border-top:2px solid var(--orange);}
+  .day-block.mp    {background:#2A1E00;border-top:2px solid var(--gold);}
+  .day-name{font-family:'DM Mono',monospace;font-size:8px;letter-spacing:1px;color:var(--muted);text-transform:uppercase;}
+  .day-date{font-family:'DM Mono',monospace;font-size:8px;color:#4A3E36;margin-top:1px;}
+  .day-type{font-family:'DM Mono',monospace;font-size:9px;color:var(--white);font-weight:500;line-height:1.3;margin-top:2px;}
+  .day-type .mp-hi{color:var(--gold);}
+  .day-type .tempo-hi{color:var(--tempo);}
+  .day-type .hard-hi{color:var(--hard);}
+  .day-dist{font-family:'Bebas Neue',sans-serif;font-size:16px;color:var(--white);line-height:1;margin-top:auto;}
+
+  /* WEEK NOTE */
+  .week-note{background:#201C18;border:1px solid var(--line);border-left:3px solid var(--gold);padding:12px 16px;margin:12px 0 0;font-size:12px;color:#A89880;line-height:1.7;font-family:'DM Mono',monospace;}
+  .week-note strong{color:var(--gold);}
+
+  /* RACE BANNER */
+  .race-banner{background:#1A1208;border:1px solid var(--gold);margin:32px 24px 24px;padding:20px 24px;}
+  .race-banner h2{font-family:'Bebas Neue',sans-serif;font-size:32px;color:var(--gold);letter-spacing:2px;margin-bottom:10px;}
+  .race-banner p{font-family:'DM Mono',monospace;font-size:12px;color:#C0A880;line-height:1.8;}
+
+  /* KEY PRINCIPLES */
+  .principles{padding:28px 24px;border-bottom:1px solid var(--line);}
+  .prin-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-top:16px;}
+  .prin-card{border:1px solid var(--line);padding:16px;}
+  .prin-card h4{font-family:'Bebas Neue',sans-serif;font-size:16px;color:var(--gold);letter-spacing:1px;margin-bottom:6px;}
+  .prin-card p{font-size:12px;color:#A89880;line-height:1.6;}
+
+  ::-webkit-scrollbar{width:4px;}
+  ::-webkit-scrollbar-track{background:var(--off);}
+  ::-webkit-scrollbar-thumb{background:var(--gold);border-radius:2px;}
+
+  /* STRAVA BUTTON */
+  .strava-btn {
+    display:inline-flex;align-items:center;gap:4px;margin-top:auto;
+    font-family:'DM Mono',monospace;font-size:8px;letter-spacing:1px;
+    color:#FC4C02;border:1px solid #FC4C0255;border-radius:2px;
+    padding:3px 6px;background:#FC4C0210;cursor:pointer;
+    transition:all .15s;text-decoration:none;width:fit-content;
+    white-space:nowrap;
+  }
+  .strava-btn:hover{background:#FC4C0225;border-color:#FC4C02;color:#FC4C02;}
+  .strava-btn.linked{color:#3A7D44;border-color:#3A7D4455;background:#3A7D4415;}
+  .strava-btn.linked:hover{background:#3A7D4430;border-color:#3A7D44;}
+  .strava-btn svg{flex-shrink:0;}
+
+  /* MODAL */
+  .modal-overlay{
+    display:none;position:fixed;inset:0;background:#00000099;z-index:100;
+    align-items:center;justify-content:center;padding:16px;
+  }
+  .modal-overlay.open{display:flex;}
+  .modal{
+    background:#1E1814;border:1px solid var(--line);border-top:2px solid #FC4C02;
+    padding:24px;width:100%;max-width:440px;border-radius:2px;
+  }
+  .modal-title{font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:2px;color:#FC4C02;margin-bottom:4px;}
+  .modal-sub{font-family:'DM Mono',monospace;font-size:10px;color:var(--muted);letter-spacing:1px;margin-bottom:16px;}
+  .modal-input{
+    width:100%;background:#111;border:1px solid var(--line);color:var(--white);
+    font-family:'DM Mono',monospace;font-size:12px;padding:10px 12px;
+    border-radius:2px;outline:none;transition:border .15s;
+  }
+  .modal-input:focus{border-color:#FC4C02;}
+  .modal-actions{display:flex;gap:8px;margin-top:12px;}
+  .modal-btn{
+    font-family:'DM Mono',monospace;font-size:10px;letter-spacing:1px;
+    padding:8px 16px;border-radius:2px;cursor:pointer;border:1px solid;
+    transition:all .15s;
+  }
+  .modal-btn.primary{background:#FC4C02;border-color:#FC4C02;color:#fff;}
+  .modal-btn.primary:hover{background:#e04500;}
+  .modal-btn.secondary{background:transparent;border-color:var(--line);color:var(--muted);}
+  .modal-btn.secondary:hover{border-color:var(--muted);color:var(--white);}
+  .modal-btn.danger{background:transparent;border-color:#C0392B55;color:#C0392B;margin-left:auto;}
+  .modal-btn.danger:hover{background:#C0392B20;border-color:#C0392B;}
+  .modal-preview{
+    margin-top:10px;font-family:'DM Mono',monospace;font-size:10px;
+    color:#FC4C02;word-break:break-all;display:none;
+  }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-label">Patrick · 16K Race · Sub-1:20 Attempt</div>
+  <h1>16K<br><span>SUB 1:20</span><br>BLOCK</h1>
+  <div class="hero-meta">
+    <div class="meta-pill">Race: <strong>16KM</strong></div>
+    <div class="meta-pill">Goal: <strong>SUB 1:20:00</strong></div>
+    <div class="meta-pill">Pace: <strong>4:59/km</strong></div>
+    <div class="meta-pill">Race Day: <strong>SUN JAN 31, 2027</strong></div>
+    <div class="meta-pill">Start: <strong>MON DEC 7</strong></div>
+    <div class="meta-pill">Peak: <strong>~60 KM/WK</strong></div>
+    <div class="meta-pill">Streak: <strong>RUN EVERY DAY</strong></div>
+  </div>
+</div>
+
+<div class="pace-guide">
+  <div class="section-title">Training Pace Guide</div>
+  <table class="pace-table">
+    <thead><tr><th>Zone</th><th>Type</th><th>Pace Range</th><th>Feel</th></tr></thead>
+    <tbody>
+      <tr><td><span class="cdot" style="background:var(--easy)"></span>Easy</td><td>Recovery / Streak</td><td>6:20 – 6:55 /km</td><td>Conversational, Z2 (HR 137–151)</td></tr>
+      <tr><td><span class="cdot" style="background:var(--blue)"></span>Long</td><td>Long Run</td><td>6:15 – 6:45 /km</td><td>Comfortable, sustainable</td></tr>
+      <tr><td><span class="cdot" style="background:var(--tempo)"></span>Steady / Tempo</td><td>Threshold</td><td>5:15 – 5:30 /km</td><td>Comfortably hard</td></tr>
+      <tr><td><span class="cdot" style="background:var(--gold)"></span>Goal Pace</td><td>16K Race Pace</td><td>4:57 – 5:02 /km</td><td>Hard but controlled, Z4</td></tr>
+      <tr><td><span class="cdot" style="background:var(--hard)"></span>Reps</td><td>VO2 / Speed</td><td>4:45 – 4:55 /km</td><td>Hard, 5K-ish effort</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="legend">
+  <div class="legend-item"><div class="ldot" style="background:var(--easy)"></div>Easy Run</div>
+  <div class="legend-item"><div class="ldot" style="background:var(--blue)"></div>Long Run</div>
+  <div class="legend-item"><div class="ldot" style="background:var(--gold)"></div>Long Run w/ Pace</div>
+  <div class="legend-item"><div class="ldot" style="background:var(--tempo)"></div>Tempo</div>
+  <div class="legend-item"><div class="ldot" style="background:var(--hard)"></div>Goal-Pace / Reps</div>
+  <div class="legend-item"><div class="ldot" style="background:var(--purple)"></div>Run + S&amp;C</div>
+  <div class="legend-item"><div class="ldot" style="background:var(--orange)"></div>Race Day</div>
+</div>
+
+<div class="strategy">
+  <div class="section-title">Block Strategy</div>
+  <div class="strat-grid">
+    <div class="strat-card"><div class="num">01</div><h3>The Honest Gap</h3><p>Your Nov 14 5K (24:08) projects to roughly 1:21–1:22 for 16K. Sub-1:20 needs ~2% more. Possible, not guaranteed. Any finish under 1:26:04 is a new PR.</p></div>
+    <div class="strat-card"><div class="num">02</div><h3>Streak Rule</h3><p>Run every day, minimum 3km. A knee flare = a walk that day. The race matters more than the streak.</p></div>
+    <div class="strat-card"><div class="num">03</div><h3>December Is Base</h3><p>Dec 7–20: no hard sessions, only strides and one gentle progression. Matches your December-easy plan.</p></div>
+    <div class="strat-card"><div class="num">04</div><h3>One Hard Day</h3><p>Tuesday is the only hard session. Saturday long runs carry a steady finish, never a race effort.</p></div>
+    <div class="strat-card"><div class="num">05</div><h3>Peak Jan 11–17</h3><p>3 x 3km @ 5:05 on Jan 12 is the test. How it feels decides whether you race for 1:19 or 1:21.</p></div>
+    <div class="strat-card"><div class="num">06</div><h3>Trust the Taper</h3><p>Jan 18–31 volume drops ~15–20%. Sharp, slightly restless legs mean it is working.</p></div>
+  </div>
+</div>
+<!-- PHASE 1 -->
+<div class="phase-header">
+  <div class="phase-name">PHASE 1</div>
+  <div class="phase-tag">Rebuild &amp; Streak Base</div>
+  <div class="phase-weeks">WK 1–2 · Dec 7 – Dec 20</div>
+</div>
+
+<!-- WK01 -->
+<div class="week-card">
+  <div class="week-top">
+    <div class="week-num">01</div>
+    <div class="week-info"><div class="week-focus">REBUILD — STREAK START</div><div class="week-dates">Dec 7 – Dec 13</div></div>
+    
+    <div class="week-km"><div class="km-val">50</div><div class="km-lbl">km total</div></div>
+  </div>
+  <div class="days-grid">
+    <div class="day-block easy"><div class="day-name">Mon</div><div class="day-date">Dec 7</div><div class="day-type">Easy Run</div><div class="day-dist">6km</div><button class="strava-btn" id="sb-Dec-7" data-label="Mon · Dec 7" data-defaultlabel="LOG RUN">LOG RUN</button></div>
+    <div class="day-block easy"><div class="day-name">Tue</div><div class="day-date">Dec 8</div><div class="day-type">Easy + 6 strides</div><div class="day-dist">8km</div><button class="strava-btn" id="sb-Dec-8" data-label="Tue · Dec 8" data-defaultlabel="LOG RUN">LOG RUN</button></div>
+    <div class="day-block sc"><div class="day-name">Wed</div><div class="day-date">Dec 9</div><div class="day-type">Easy Run + S&amp;C</div><div class="day-dist">5km</div><button class="strava-btn" id="sb-Dec-9" data-label="Wed · Dec 9" data-defaultlabel="LOG RUN">LOG RUN</button></div>
+    <div class="day-block easy"><div class="day-name">Thu</div><div class="day-date">Dec 10</div><div class="day-type">Easy Run</div><div class="day-dist">8km</div><button class="strava-btn" id="sb-Dec-10" data-label="Thu · Dec 10" data-defaultlabel="LOG RUN">LOG RUN</button></div>
+    <div class="day-block easy"><div class="day-name">Fri</div><div class="day-date">Dec 11</div><div class="day-type">Easy Run</div><div class="day-dist">6km</div><button class="strava-btn" id="sb-Dec-11" data-label="Fri · Dec 11" data-defaultlabel="LOG RUN">LOG RUN</button></div>
+    <div class="day-block long"><div class="day-name">Sat</div><div class="day-date">Dec 12</div><div class="day-type">Easy Long Run</div><div class="day-dist">12km</div><button class="strava-btn" id="sb-Dec-12" data-label="Sat · Dec 12" data-defaultlabel="LOG RUN">LOG RUN</button></div>
+    <div class="day-block easy"><div class="day-name">Sun</div><div class="day-date">Dec 13</div><div class="day-type">Recovery Run</div><div class="day-dist">5km</div><button class="strava-btn" id="sb-Dec-13" data-label="Sun · Dec 13" data-defaultlabel="LOG RUN">LOG RUN</button></div>
+  </div>
+  <div class="week-note"><strong>Block start.</strong> Everything genuinely easy (6:20+). Strides are 15–20s relaxed, not sprints. Knee quiet all week = green light for Week 2.</div>
+</div>
+
+<!-- WK02 -->
+<div class="week-card">
+  <div class="week-top">
+    <div class="week-num">02</div>
+    <div class="week-info"><div class="week-focus">AEROBIC BUILD</div><div class="week-dates">Dec 14 – Dec 20</div></div>
+    
+    <div class="week-km"><div class="km-val">55</div><div class="km-lbl">km total</div></div>
+  </div>
+  <div class="days-grid">
+    <div class="day-block easy"><div class="day-name">Mon</div><div class="day-date">Dec 14</div><div class="day-type">Easy Run</div><div class="day-dist">7km</div><button class="strava-btn" id="sb-Dec-14" data-label="Mon · Dec 14" data-defaultlabel="LOG RUN">LOG RUN</button></div>
+    <div class="day-block easy"><div class="day-name">Tue</div><div class="day-date">Dec 15</div><div class="day-type">Easy + <span class="tempo-hi">3km progression 6:00 → 5:35</span></div><div class="day-dist">8km</div><button class="strava-btn" id="sb-Dec-15" data-label="Tue · Dec 15" data-defaultlabel="LOG RUN">LOG RUN</button></div>
+    <div class="day-block sc"><div class="day-name">Wed</div><div class="day-date">Dec 16</div><div class="day-type">Easy Run + S&amp;C</div><div class="day-dist">5km</div><button class="strava-btn" id="sb-Dec-16" data-label="Wed · Dec 16" data-defaultlabel="LOG RUN">LOG RUN</button></div>
+    <div class="day-block easy"><div class="day-name">Thu</div><div class="day-date">Dec 17</div><div class="day-type">Easy + 6 strides</div><div class="day-dist">10km</div><button class="strava-btn" id="sb-Dec-17" data-label="Thu · Dec 17" data-defaultlabel="LOG RUN">LOG RUN</button></div>
+    <div class="day-block easy"><div class="day-name">Fri</div><div class="day-date">Dec 18</div><div class="day-type">Easy Run</div><div class="day-dist">5km</div><button class="strava-btn" id="sb-Dec-18" data-label="Fri · Dec 18" data-defaultlabel="LOG RUN">LOG RUN</button></div>
+    <div class="day-block long"><div class="day-name">Sat</div><div class="day-date">Dec 19</div><div class="day-type">Easy Long Run</div><div class="day-dist">15km</div><button class="strava-btn" id="sb-Dec-19" data-label="Sat · Dec 19" data-defaultlabel="LOG RUN">LOG RUN</button></div>
+    <div class="day-block easy"><div class="day-name">Sun</div><div class="day-date">Dec 20</div><div class="day-type">Recovery Run</div><div class="day-dist">5km</div><button class="strava-btn" id="sb-Dec-20" data-label="Sun · Dec 20" data-defaultlabel="LOG RUN">LOG RUN</button></div>
+  </div>
+  <div class="week-note"><strong>Still December-easy.</strong> The progression is the only push — finish feeling like you had more in the tank. No hard sessions yet.</div>
+</div>
+
+<!-- PHASE 2 -->
+<div class="phase-header">
+  <div class="phase-name">PHASE 2</div>
+  <div class="phase-tag">Introduce Quality</div>
+  <div class="phase-weeks">WK 3–4 · Dec 21 – Jan 3</div>
+</div>
+
+<!-- WK03 -->
+<div class="week-card">
+  <div class="week-top">
+    <div class="week-num">03</div>
+    <div class="week-info"><div class="week-focus">FIRST QUALITY</div><div class="week-dates">Dec 21 – Dec 27</div></div>
+    
+    <div class="week-km"><div class="km-val">60</div><div class="km-lbl">km total</div></div>
+  </div>
+  <div class="days-grid">
+    <div class="day-block easy"><div class="day-name">Mon</div><div class="day-date">Dec 21</div><div class="day-type">Easy Run</div><div class="day-dist">7km</div><button class="strava-btn" id="sb-Dec-21" data-label="Mon · Dec 21" data-defaultlabel="LOG RUN">LOG RUN</button></div>
+    <div class="day-block tempo"><div class="day-name">Tue</div><div class="day-date">Dec 22</div><div class="day-type">2km WU + <span class="tempo-hi">3 x 2km @ 5:20</span> (90s jog) + 2km CD</div><div class="day-dist">12km</div><button class="strava-btn" id="sb-Dec-22" data-label="Tue · Dec 22" data-defaultlabel="LOG RUN">LOG RUN</button></div>
+    <div class="day-block sc"><div class="day-name">Wed</div><div class="day-date">Dec 23</div><div class="day-type">Easy Run + S&amp;C</div><div class="day-dist">5km</div><button class="strava-btn" id="sb-Dec-23" data-label="Wed · Dec 23" data-defaultlabel="LOG RUN">LOG RUN</button></div>
+    <div class="day-block easy"><div class="day-name">Thu</div><div class="day-date">Dec 24</div><div class="day-type">Easy + 6 strides</div><div class="day-dist">8km</div><button class="strava-btn" id="sb-Dec-24" data-label="Thu · Dec 24" data-defaultlabel="LOG RUN">LOG RUN</button></div>
+    <div class="day-block easy"><div class="day-name">Fri</div><div class="day-date">Dec 25</div><div class="day-type">Easy Run</div><div class="day-dist">5km</div><button class="strava-btn" id="sb-Dec-25" data-label="Fri · Dec 25" data-defaultlabel="LOG RUN">LOG RUN</button></div>
+    <div class="day-block mp"><div class="day-name">Sat</div><div class="day-date">Dec 26</div><div class="day-type">13km easy + <span class="mp-hi">5km @ 5:45</span></div><div class="day-dist">18km</div><button class="strava-btn" id="sb-Dec-26" data-label="Sat · Dec 26" data-defaultlabel="LOG RUN">LOG RUN</button></div>
+    <div class="day-block easy"><div class="day-name">Sun</div><div class="day-date">Dec 27</div><div class="day-type">Recovery Run</div><div class="day-dist">5km</div><button class="strava-btn" id="sb-Dec-27" data-label="Sun · Dec 27" data-defaultlabel="LOG RUN">LOG RUN</button></div>
+  </div>
+  <div class="week-note"><strong>First threshold since the marathon.</strong> If 5:20 feels like race effort, run 5:28 — this is rebuilding, not testing. Christmas Day stays a short easy 5.</div>
+</div>
+
+<!-- WK04 -->
+<div class="week-card">
+  <div class="week-top">
+    <div class="week-num">04</div>
+    <div class="week-info"><div class="week-focus">SPEED ENTERS</div><div class="week-dates">Dec 28 – Jan 3</div></div>
+    
+    <div class="week-km"><div class="km-val">65</div><div class="km-lbl">km total</div></div>
+  </div>
+  <div class="days-grid">
+    <div class="day-block easy"><div class="day-name">Mon</div><div class="day-date">Dec 28</div><div class="day-type">Easy Run</div><div class="day-dist">8km</div><button class="strava-btn" id="sb-Dec-28" data-label="Mon · Dec 28" data-defaultlabel="LOG RUN">LOG RUN</button></div>
+    <div class="day-block hard"><div class="day-name">Tue</div><div class="day-date">Dec 29</div><div class="day-type">2km WU + <span class="hard-hi">6 x 1km @ 5:00</span> (90s jog) + 2km CD</div><div class="day-dist">10km</div><button class="strava-btn" id="sb-Dec-29" data-label="Tue · Dec 29" data-defaultlabel="LOG RUN">LOG RUN</button></div>
+    <div class="day-block sc"><div class="day-name">Wed</div><div class="day-date">Dec 30</div><div class="day-type">Easy Run + S&amp;C</div><div class="day-dist">5km</div><button class="strava-btn" id="sb-Dec-30" data-label="Wed · Dec 30" data-defaultlabel="LOG RUN">LOG RUN</button></div>
+    <div class="day-block easy"><div class="day-name">Thu</div><div class="day-date">Dec 31</div><div class="day-type">Easy + 6 strides</div><div class="day-dist">10km</div><button class="strava-btn" id="sb-Dec-31" data-label="Thu · Dec 31" data-defaultlabel="LOG RUN">LOG RUN</button></div>
+    <div class="day-block easy"><div class="day-name">Fri</div><div class="day-date">Jan 1</div><div class="day-type">Easy Run</div><div class="day-dist">6km</div><button class="strava-btn" id="sb-Jan-1" data-label="Fri · Jan 1" data-defaultlabel="LOG RUN">LOG RUN</button></div>
+    <div class="day-block mp"><div class="day-name">Sat</div><div class="day-date">Jan 2</div><div class="day-type">10km easy + <span class="mp-hi">8km @ 5:30</span> + 3km CD</div><div class="day-dist">21km</div><button class="strava-btn" id="sb-Jan-2" data-label="Sat · Jan 2" data-defaultlabel="LOG RUN">LOG RUN</button></div>
+    <div class="day-block easy"><div class="day-name">Sun</div><div class="day-date">Jan 3</div><div class="day-type">Recovery Run</div><div class="day-dist">5km</div><button class="strava-btn" id="sb-Jan-3" data-label="Sun · Jan 3" data-defaultlabel="LOG RUN">LOG RUN</button></div>
+  </div>
+  <div class="week-note"><strong>Key session:</strong> Tuesday 1km reps at goal pace — should feel controlled by rep 4. New Year: protect sleep before Saturday&#39;s long run.</div>
+</div>
+
+<!-- PHASE 3 -->
+<div class="phase-header">
+  <div class="phase-name">PHASE 3</div>
+  <div class="phase-tag">Build &amp; Peak — Race Specific</div>
+  <div class="phase-weeks">WK 5–6 · Jan 4 – Jan 17</div>
+</div>
+
+<!-- WK05 -->
+<div class="week-card">
+  <div class="week-top">
+    <div class="week-num">05</div>
+    <div class="week-info"><div class="week-focus">CUTBACK</div><div class="week-dates">Jan 4 – Jan 10</div></div>
+    
+    <div class="week-km"><div class="km-val">55</div><div class="km-lbl">km total</div></div>
+  </div>
+  <div class="days-grid">
+    <div class="day-block easy"><div class="day-name">Mon</div><div class="day-date">Jan 4</div><div class="day-type">Easy Run</div><div class="day-dist">5km</div><button class="strava-btn" id="sb-Jan-4" data-label="Mon · Jan 4" data-defaultlabel="LOG RUN">LOG RUN</button></div>
+    <div class="day-block tempo"><div class="day-name">Tue</div><div class="day-date">Jan 5</div><div class="day-type">2km WU + <span class="tempo-hi">4 x 2km @ 5:10</span> (90s rest) + 2km CD</div><div class="day-dist">12km</div><button class="strava-btn" id="sb-Jan-5" data-label="Tue · Jan 5" data-defaultlabel="LOG RUN">LOG RUN</button></div>
+    <div class="day-block sc"><div class="day-name">Wed</div><div class="day-date">Jan 6</div><div class="day-type">Easy Run + S&amp;C</div><div class="day-dist">6km</div><button class="strava-btn" id="sb-Jan-6" data-label="Wed · Jan 6" data-defaultlabel="LOG RUN">LOG RUN</button></div>
+    <div class="day-block easy"><div class="day-name">Thu</div><div class="day-date">Jan 7</div><div class="day-type">Easy + 6 strides</div><div class="day-dist">7km</div><button class="strava-btn" id="sb-Jan-7" data-label="Thu · Jan 7" data-defaultlabel="LOG RUN">LOG RUN</button></div>
+    <div class="day-block easy"><div class="day-name">Fri</div><div class="day-date">Jan 8</div><div class="day-type">Easy Run</div><div class="day-dist">5km</div><button class="strava-btn" id="sb-Jan-8" data-label="Fri · Jan 8" data-defaultlabel="LOG RUN">LOG RUN</button></div>
+    <div class="day-block mp"><div class="day-name">Sat</div><div class="day-date">Jan 9</div><div class="day-type">10km easy + <span class="mp-hi">5km @ 5:25</span></div><div class="day-dist">15km</div><button class="strava-btn" id="sb-Jan-9" data-label="Sat · Jan 9" data-defaultlabel="LOG RUN">LOG RUN</button></div>
+    <div class="day-block easy"><div class="day-name">Sun</div><div class="day-date">Jan 10</div><div class="day-type">Recovery Run</div><div class="day-dist">5km</div><button class="strava-btn" id="sb-Jan-10" data-label="Sun · Jan 10" data-defaultlabel="LOG RUN">LOG RUN</button></div>
+  </div>
+  <div class="week-note"><strong>Extra week, used wisely.</strong> Lower volume, longer reps just slower than goal pace build the stamina to hold 4:59 for 80 minutes. Nothing here should feel like a race.</div>
+</div>
+
+<!-- WK06 -->
+<div class="week-card">
+  <div class="week-top">
+    <div class="week-num">06</div>
+    <div class="week-info"><div class="week-focus">PEAK — RACE SPECIFIC</div><div class="week-dates">Jan 11 – Jan 17</div></div>
+    <span class="week-badge badge-peak">Peak</span>
+    <div class="week-km"><div class="km-val">70</div><div class="km-lbl">km total</div></div>
+  </div>
+  <div class="days-grid">
+    <div class="day-block easy"><div class="day-name">Mon</div><div class="day-date">Jan 11</div><div class="day-type">Easy Run</div><div class="day-dist">7km</div><button class="strava-btn" id="sb-Jan-11" data-label="Mon · Jan 11" data-defaultlabel="LOG RUN">LOG RUN</button></div>
+    <div class="day-block hard"><div class="day-name">Tue</div><div class="day-date">Jan 12</div><div class="day-type">2km WU + <span class="hard-hi">3 x 3km @ 5:05</span> (2 min jog) + 2km CD</div><div class="day-dist">13km</div><button class="strava-btn" id="sb-Jan-12" data-label="Tue · Jan 12" data-defaultlabel="LOG RUN">LOG RUN</button></div>
+    <div class="day-block sc"><div class="day-name">Wed</div><div class="day-date">Jan 13</div><div class="day-type">Easy Run + S&amp;C (light)</div><div class="day-dist">6km</div><button class="strava-btn" id="sb-Jan-13" data-label="Wed · Jan 13" data-defaultlabel="LOG RUN">LOG RUN</button></div>
+    <div class="day-block easy"><div class="day-name">Thu</div><div class="day-date">Jan 14</div><div class="day-type">Easy + 6 strides</div><div class="day-dist">10km</div><button class="strava-btn" id="sb-Jan-14" data-label="Thu · Jan 14" data-defaultlabel="LOG RUN">LOG RUN</button></div>
+    <div class="day-block easy"><div class="day-name">Fri</div><div class="day-date">Jan 15</div><div class="day-type">Easy Run</div><div class="day-dist">7km</div><button class="strava-btn" id="sb-Jan-15" data-label="Fri · Jan 15" data-defaultlabel="LOG RUN">LOG RUN</button></div>
+    <div class="day-block mp"><div class="day-name">Sat</div><div class="day-date">Jan 16</div><div class="day-type">10km easy + <span class="mp-hi">8km @ 5:15 → 5:05</span> + 3km CD</div><div class="day-dist">21km</div><button class="strava-btn" id="sb-Jan-16" data-label="Sat · Jan 16" data-defaultlabel="LOG RUN">LOG RUN</button></div>
+    <div class="day-block easy"><div class="day-name">Sun</div><div class="day-date">Jan 17</div><div class="day-type">Recovery Run</div><div class="day-dist">6km</div><button class="strava-btn" id="sb-Jan-17" data-label="Sun · Jan 17" data-defaultlabel="LOG RUN">LOG RUN</button></div>
+  </div>
+  <div class="week-note"><strong>CHECKPOINT — is sub-1:20 on?</strong> Tuesday&#39;s 3 x 3km held at 5:05 inside Z4 (HR 166–180) = yes. Fighting at 5:10+ = race for 1:21 and don&#39;t force it. Last S&amp;C of the block is Wed.</div>
+</div>
+
+<!-- PHASE 4 -->
+<div class="phase-header">
+  <div class="phase-name">PHASE 4</div>
+  <div class="phase-tag">Taper — Sharpen &amp; Rest</div>
+  <div class="phase-weeks">WK 7–8 · Jan 18 – Jan 31</div>
+</div>
+
+<!-- WK07 -->
+<div class="week-card">
+  <div class="week-top">
+    <div class="week-num">07</div>
+    <div class="week-info"><div class="week-focus">SHARPEN &amp; TAPER</div><div class="week-dates">Jan 18 – Jan 24</div></div>
+    <span class="week-badge badge-cutback">Taper</span>
+    <div class="week-km"><div class="km-val">60</div><div class="km-lbl">km total</div></div>
+  </div>
+  <div class="days-grid">
+    <div class="day-block easy"><div class="day-name">Mon</div><div class="day-date">Jan 18</div><div class="day-type">Easy Run</div><div class="day-dist">7km</div><button class="strava-btn" id="sb-Jan-18" data-label="Mon · Jan 18" data-defaultlabel="LOG RUN">LOG RUN</button></div>
+    <div class="day-block hard"><div class="day-name">Tue</div><div class="day-date">Jan 19</div><div class="day-type">2km WU + <span class="hard-hi">4 x 1.6km @ 4:57</span> (90s jog) + 2km CD</div><div class="day-dist">10km</div><button class="strava-btn" id="sb-Jan-19" data-label="Tue · Jan 19" data-defaultlabel="LOG RUN">LOG RUN</button></div>
+    <div class="day-block easy"><div class="day-name">Wed</div><div class="day-date">Jan 20</div><div class="day-type">Easy Run</div><div class="day-dist">5km</div><button class="strava-btn" id="sb-Jan-20" data-label="Wed · Jan 20" data-defaultlabel="LOG RUN">LOG RUN</button></div>
+    <div class="day-block easy"><div class="day-name">Thu</div><div class="day-date">Jan 21</div><div class="day-type">Easy + 6 strides</div><div class="day-dist">10km</div><button class="strava-btn" id="sb-Jan-21" data-label="Thu · Jan 21" data-defaultlabel="LOG RUN">LOG RUN</button></div>
+    <div class="day-block easy"><div class="day-name">Fri</div><div class="day-date">Jan 22</div><div class="day-type">Easy Run</div><div class="day-dist">7km</div><button class="strava-btn" id="sb-Jan-22" data-label="Fri · Jan 22" data-defaultlabel="LOG RUN">LOG RUN</button></div>
+    <div class="day-block easy"><div class="day-name">Sat</div><div class="day-date">Jan 23</div><div class="day-type">Easy Run + 4 strides</div><div class="day-dist">16km</div><button class="strava-btn" id="sb-Jan-23" data-label="Sat · Jan 23" data-defaultlabel="LOG RUN">LOG RUN</button></div>
+    <div class="day-block easy"><div class="day-name">Sun</div><div class="day-date">Jan 24</div><div class="day-type">Recovery Run</div><div class="day-dist">5km</div><button class="strava-btn" id="sb-Jan-24" data-label="Sun · Jan 24" data-defaultlabel="LOG RUN">LOG RUN</button></div>
+  </div>
+  <div class="week-note"><strong>Volume down ~15%, race-pace touch stays.</strong> Do Tuesday&#39;s reps in the race shoe. Nothing new from here — shoes, gels, breakfast.</div>
+</div>
+
+<!-- WK08 -->
+<div class="week-card">
+  <div class="week-top">
+    <div class="week-num">08</div>
+    <div class="week-info"><div class="week-focus">RACE WEEK</div><div class="week-dates">Jan 25 – Jan 31</div></div>
+    <span class="week-badge badge-cutback">Taper</span>
+    <div class="week-km"><div class="km-val">50</div><div class="km-lbl">km total</div></div>
+  </div>
+  <div class="days-grid">
+    <div class="day-block easy"><div class="day-name">Mon</div><div class="day-date">Jan 25</div><div class="day-type">Easy + 4 strides</div><div class="day-dist">5km</div><button class="strava-btn" id="sb-Jan-25" data-label="Mon · Jan 25" data-defaultlabel="LOG RUN">LOG RUN</button></div>
+    <div class="day-block tempo"><div class="day-name">Tue</div><div class="day-date">Jan 26</div><div class="day-type">2km WU + <span class="hard-hi">4 x 1km @ 4:59</span> (2 min jog) + 1.5km CD</div><div class="day-dist">8km</div><button class="strava-btn" id="sb-Jan-26" data-label="Tue · Jan 26" data-defaultlabel="LOG RUN">LOG RUN</button></div>
+    <div class="day-block easy"><div class="day-name">Wed</div><div class="day-date">Jan 27</div><div class="day-type">Easy Run</div><div class="day-dist">5km</div><button class="strava-btn" id="sb-Jan-27" data-label="Wed · Jan 27" data-defaultlabel="LOG RUN">LOG RUN</button></div>
+    <div class="day-block easy"><div class="day-name">Thu</div><div class="day-date">Jan 28</div><div class="day-type">Easy Run</div><div class="day-dist">6km</div><button class="strava-btn" id="sb-Jan-28" data-label="Thu · Jan 28" data-defaultlabel="LOG RUN">LOG RUN</button></div>
+    <div class="day-block easy"><div class="day-name">Fri</div><div class="day-date">Jan 29</div><div class="day-type">Shakeout Run</div><div class="day-dist">5km</div><button class="strava-btn" id="sb-Jan-29" data-label="Fri · Jan 29" data-defaultlabel="LOG RUN">LOG RUN</button></div>
+    <div class="day-block easy"><div class="day-name">Sat</div><div class="day-date">Jan 30</div><div class="day-type">Shakeout + 4 strides</div><div class="day-dist">5km</div><button class="strava-btn" id="sb-Jan-30" data-label="Sat · Jan 30" data-defaultlabel="LOG RUN">LOG RUN</button></div>
+    <div class="day-block race"><div class="day-name">Sun</div><div class="day-date">Jan 31</div><div class="day-type">RACE DAY</div><div class="day-dist">16km</div><button class="strava-btn" id="sb-Jan-31" data-label="Sun · Jan 31" data-defaultlabel="LOG RUN">LOG RUN</button></div>
+  </div>
+  <div class="week-note"><strong>Race Sunday.</strong> Streak shakeouts Fri and Sat stay short. Early to bed Thursday and Friday.</div>
+</div>
+<div class="race-banner">
+  <h2>RACE DAY — SUN JAN 31 · 16K</h2>
+  <p>Plan for 1:19:30: first 3km @ 5:02 (hold back), km 4–13 @ 4:58, last 3km @ 4:55 with whatever is left. Check WBT race morning: under 22°C is a go for the sub-1:20 plan; above that, run by feel and take the PR. Race shoe: 361 Flame 5.</p>
+</div>
+
+<div class="principles">
+  <div class="section-title">Key Principles</div>
+  <div class="prin-grid">
+    <div class="prin-card"><h4>Easy Means Easy</h4><p>Streak runs at 6:20+. Faster easy days steal from Tuesday and Saturday.</p></div>
+    <div class="prin-card"><h4>4:59 Is The Line</h4><p>Even splits win this race. Two seconds slow per km costs you the 80 minutes.</p></div>
+    <div class="prin-card"><h4>Knee Rule</h4><p>Flare along the outer joint line = swap the run for a walk and repeat that week. Never push through it.</p></div>
+    <div class="prin-card"><h4>S&amp;C Stays Short</h4><p>Wednesday only, ankle protocol first. Drop it in taper weeks.</p></div>
+    <div class="prin-card"><h4>Fuel The Work</h4><p>Daily running burns more than it feels like. Eat to support Tuesday and Saturday, not just the day itself.</p></div>
+    <div class="prin-card"><h4>Nothing New</h4><p>Race shoes, gels, and breakfast get rehearsed in Weeks 6–7, not on Jan 31.</p></div>
+  </div>
+</div>
+
+<!-- STRAVA MODAL -->
+<div class="modal-overlay" id="stravaModal">
+  <div class="modal">
+    <div class="modal-title">LINK STRAVA ACTIVITY</div>
+    <div class="modal-sub" id="modalSub">—</div>
+    <input class="modal-input" id="stravaInput" type="url" placeholder="https://www.strava.com/activities/…" />
+    <div class="modal-preview" id="modalPreview"></div>
+    <div class="modal-actions">
+      <button class="modal-btn primary" onclick="saveStravaLink()">SAVE LINK</button>
+      <button class="modal-btn secondary" onclick="closeModal()">CANCEL</button>
+      <button class="modal-btn danger" id="clearBtn" onclick="clearStravaLink()" style="display:none">REMOVE</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const STORAGE_KEY = 'strava_links_16k_v1';
+  let currentDayId = null;
+
+  function getLinks() {
+    try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch { return {}; }
+  }
+  function saveLinks(links) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(links));
+  }
+
+  function openModal(dayId, label) {
+    currentDayId = dayId;
+    const links = getLinks();
+    const existing = links[dayId] || '';
+    document.getElementById('modalSub').textContent = label;
+    document.getElementById('stravaInput').value = existing;
+    const preview = document.getElementById('modalPreview');
+    if (existing) { preview.style.display = 'block'; preview.textContent = '→ ' + existing; }
+    else { preview.style.display = 'none'; }
+    document.getElementById('clearBtn').style.display = existing ? 'inline-flex' : 'none';
+    document.getElementById('stravaModal').classList.add('open');
+    setTimeout(() => document.getElementById('stravaInput').focus(), 50);
+  }
+
+  function closeModal() {
+    document.getElementById('stravaModal').classList.remove('open');
+    currentDayId = null;
+  }
+
+  function saveStravaLink() {
+    const url = document.getElementById('stravaInput').value.trim();
+    if (!url) { clearStravaLink(); return; }
+    const links = getLinks();
+    links[currentDayId] = url;
+    saveLinks(links);
+    updateButton(currentDayId, url);
+    closeModal();
+  }
+
+  function clearStravaLink() {
+    const links = getLinks();
+    delete links[currentDayId];
+    saveLinks(links);
+    updateButton(currentDayId, '');
+    closeModal();
+  }
+
+  function updateButton(dayId, url) {
+    const btn = document.getElementById('sb-' + dayId);
+    if (!btn) return;
+    const defaultLabel = btn.dataset.defaultlabel || 'LOG RUN';
+    if (url) {
+      btn.classList.add('linked');
+      btn.title = 'View on Strava';
+      btn.innerHTML = stravaIcon() + 'LOGGED ✓';
+      btn.onclick = (e) => { e.stopPropagation(); window.open(url, '_blank'); };
+      btn.oncontextmenu = (e) => { e.preventDefault(); openModal(dayId, btn.dataset.label); };
+    } else {
+      btn.classList.remove('linked');
+      btn.title = 'Link Strava activity';
+      btn.innerHTML = stravaIcon() + defaultLabel;
+      btn.onclick = (e) => { e.stopPropagation(); openModal(dayId, btn.dataset.label); };
+      btn.oncontextmenu = null;
+    }
+  }
+
+  function stravaIcon() {
+    return `<svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><path d="M15.387 17.944l-2.089-4.116h-3.065L15.387 24l5.15-10.172h-3.066m-7.008-5.599l2.836 5.598h4.172L10.463 0l-7 13.828h4.169"/></svg>`;
+  }
+
+  document.getElementById('stravaModal').addEventListener('click', function(e) {
+    if (e.target === this) closeModal();
+  });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+  document.getElementById('stravaInput').addEventListener('keydown', e => { if (e.key === 'Enter') saveStravaLink(); });
+  document.getElementById('stravaInput').addEventListener('input', function() {
+    const preview = document.getElementById('modalPreview');
+    if (this.value.trim()) { preview.style.display = 'block'; preview.textContent = '→ ' + this.value.trim(); }
+    else { preview.style.display = 'none'; }
+  });
+
+  window.addEventListener('DOMContentLoaded', () => {
+    const links = getLinks();
+    document.querySelectorAll('.strava-btn').forEach(btn => {
+      const id = btn.id.replace('sb-', '');
+      updateButton(id, links[id] || '');
+    });
+  });
+</script>
+</body>
+</html>
